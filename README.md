@@ -26,6 +26,13 @@
 
 **已知边界（如实说明）**：Word 只遍历主文档正文与表格（不解析脚注/尾注/批注/文本框里的文字），字体颜色按 `w:color` 的十六进制值判红（主题色可能未计入），表格“超宽”以文档中最大版心为阈值（多节混排时可能漏报窄节溢出），行距/首行缩进按有效样式链取值；Excel 行高是按中文字符宽度与单元格字号做的**估算**，不是渲染结果，公式没有计算引擎（只看已存储的值是否报错，公式无缓存值时不判错）；修订只计 `w:ins/w:del`。读取的 ZIP 部件设有单件 64 MB、总量 192 MB 的解压安全上限。
 
+### 可选依赖：dsh-office-toolkit（本插件不包含它）
+
+- 本插件**不包含、也不强制依赖** `dsh-office-toolkit`；不安装它也可以安装和使用本插件。
+- 自检工具 `bidding_assistant_audit` 用纯 Node 内置模块实现，不依赖 `dsh-office-toolkit`。
+- 若目标电脑的 DSH 已装 `dsh-office-toolkit`（提供 `office_read`、`office_write_docx`、`office_write_xlsx` 等工具），读取和生成 Word/Excel 会更顺手；没装时，技能会走内置 Python（python-docx / openpyxl）或直接读 XML 的兜底路线。
+- 想体验更好，可以另行安装 `dsh-office-toolkit`（它是另一个独立插件，不随本仓库分发，按其官方说明安装即可）。
+
 ## 怎么用
 
 在对话里直接描述需求，技能会自动进入候选并被调用，例如：
