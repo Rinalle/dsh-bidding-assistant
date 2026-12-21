@@ -1,0 +1,4 @@
+- insert:
+    - id: bidding-assistant
+      name: 'dsh-bidding-assistant'
+      config: {}

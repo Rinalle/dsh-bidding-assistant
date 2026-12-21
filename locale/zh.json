@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "招投标商务助手",
+    "description": "面向市场经营／招投标岗位的商务分析插件。加载四个技能：bidding-analysis（招标文件解析 → Word 详细报告 + Excel 两张清单，优先于旧版 bidding-commerce）、bidding-bid-review（投标文件审查）、bidding-contract-review（合同／模板风险审查）、bidding-deliverable-qa（Word/Excel 内容与版式自检）。直接描述需求即可触发，例如“帮我解析这份招标文件，重点是商务部分”。另提供只读工具 bidding_assistant_audit，检查 .docx/.xlsx 的表格列宽、行高、字号、表头重复与重点强调并给出修复提示。插件不联网、无第三方依赖；自检是启发式，不替代法务意见、事实核对与逐页目视校对。停用后技能与工具随之移除。"
+  }
+}

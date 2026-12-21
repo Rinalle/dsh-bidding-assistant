@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bidding assistant",
+    "description": "Commercial bidding assistant for tender analysis and bid preparation. Adds four skills: bidding-analysis (tender analysis → self-contained Word report + two-sheet Excel checklist; takes precedence over an older bidding-commerce skill), bidding-bid-review (pre-submission commercial review), bidding-contract-review (contract risk review), and bidding-deliverable-qa (content and layout quality gate for Word/Excel). Describe your task to trigger them, for example: “Analyse this tender document, focusing on commercial terms.” Also adds the read-only tool bidding_assistant_audit, which checks .docx/.xlsx deliverables for column widths, row heights, font sizes, repeated table headers and emphasis coverage with fix hints. Offline, no third-party dependencies. The audit is heuristic; it does not replace legal advice, fact-checking or page-by-page visual proofreading."
+  }
+}

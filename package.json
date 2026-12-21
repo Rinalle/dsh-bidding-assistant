@@ -1,0 +1,38 @@
+{
+  "name": "dsh-bidding-assistant",
+  "version": "1.0.2",
+  "type": "module",
+  "description": "招投标商务助手：招标文件商务解析（Word + Excel）、投标文件审查、合同风险审查与交付物质量自检。",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "bidding",
+    "tender",
+    "招投标"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "skills",
+    "references",
+    "locale",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
