@@ -1,0 +1,82 @@
+name: Build BidAnalyzer backend
+
+on:
+  push:
+    paths:
+      - 'desktop_source.zip'
+      - '.github/workflows/build-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bidanalyzer-backend-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unpack source
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "desktop_source.zip")) { throw "desktop_source.zip missing" }
+          Expand-Archive -Path "desktop_source.zip" -DestinationPath "build_src" -Force
+          if (-not (Test-Path "build_src/bid_analyzer/app.py")) { throw "zip does not contain bid_analyzer/app.py" }
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r build_src/bid_analyzer/requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Build backend exe
+        shell: pwsh
+        run: |
+          Push-Location build_src/bid_analyzer
+          python -m PyInstaller --noconfirm --clean --onefile --noconsole --icon "static/app.ico" --name BidAnalyzer --add-data "static;static" app.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          if (-not (Test-Path "build_src/bid_analyzer/dist/BidAnalyzer.exe")) { throw "Build failed: BidAnalyzer.exe not found" }
+
+      - name: Read APP_VERSION and check it is newer
+        id: ver
+        shell: pwsh
+        run: |
+          $m = Select-String -Path "build_src/bid_analyzer/app.py" -Pattern "^APP_VERSION\s*=\s*'([^']+)'" | Select-Object -First 1
+          if (-not $m) { throw "APP_VERSION not found" }
+          $v = $m.Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=v$v" >> $env:GITHUB_OUTPUT
+          $latest = $null
+          try {
+            $latest = Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository }}/releases/latest" -Headers @{ 'User-Agent' = 'BidAnalyzer-Actions' }
+          } catch {}
+          if ($latest -and $latest.tag_name) {
+            $old = "$($latest.tag_name)".TrimStart('v')
+            if ([version]$v -le [version]$old) {
+              throw "APP_VERSION $v must be greater than the latest release $($latest.tag_name). Bump APP_VERSION in bid_analyzer/app.py and update desktop_source.zip."
+            }
+          }
+
+      - name: Create GitHub Release with new backend
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: 招投标分析小工具 ${{ steps.ver.outputs.tag }}
+          body: |
+            自动构建的招投标分析小工具后台（${{ steps.ver.outputs.tag }}）。
+            应用会通过 GitHub Releases 检查并自动下载更新。
+          files: build_src/bid_analyzer/dist/BidAnalyzer.exe
+          fail_on_unmatched_files: true
+          make_latest: true
